@@ -8,6 +8,8 @@ if (!isset($_SESSION['admin_connecte']) || !$_SESSION['admin_connecte']) {
 }
 
 require_once '../configuration/Connexion.php';
+// Admin connecté (pour l'affichage dans le header)
+$admin = $pdo->query("SELECT Prenom_Utilisateur, Nom_Utilisateur FROM UTILISATEUR WHERE Role_Utilisateur = 'admin' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
 
 // ── Statistiques ──────────────────────────────────────────────
 $totalLivres = $pdo->query("SELECT COUNT(*) FROM LIVRE")->fetchColumn();
@@ -112,7 +114,7 @@ $reservations = $pdo->query("
 <header>
   <div>
     <h1>BiblioTec — Tableau de bord</h1>
-    <span>Espace administrateur</span>
+    <span>Espace administrateur — <?= htmlspecialchars($admin ? $admin['Prenom_Utilisateur'] . ' ' . $admin['Nom_Utilisateur'] : '') ?></span>
   </div>
   <form method="POST" action="deconnexion.php">
     <button class="btn-deconnexion" type="submit">Se déconnecter</button>
