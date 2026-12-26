@@ -396,6 +396,13 @@ input.valide   { border-color: var(--vert) !important; }
   margin-top: 6px;
 }
 
+.btn-lien {
+  background: none; border: none; padding: 0;
+  color: var(--bleu); font-family: inherit; font-size: inherit;
+  font-weight: 700; cursor: pointer; text-decoration: underline;
+}
+.btn-lien:hover { color: var(--bleu-clair); }
+
 /* ===== BADGES STATUTS ===== */
 .badge-statut {
   font-size: 0.68rem; font-weight: 700; padding: 3px 9px;
