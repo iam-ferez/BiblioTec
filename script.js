@@ -173,10 +173,20 @@ async function seConnecter() {
     const mdp    = document.getElementById("co-mdp").value;
 
     // Réinitialisation des erreurs
-    if (document.getElementById("err-co-email")) document.getElementById("err-co-email").textContent = "";
-    if (document.getElementById("err-co-mdp")) document.getElementById("err-co-mdp").textContent = "";
+    ["err-co-nom","err-co-prenom","err-co-email","err-co-mdp"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "";
+    });
 
     // Validation des champs principaux
+    if (!nom) {
+        document.getElementById("err-co-nom").textContent = "Le nom est obligatoire.";
+        return;
+    }
+    if (!prenom) {
+        document.getElementById("err-co-prenom").textContent = "Le prénom est obligatoire.";
+        return;
+    }
     if (!email) {
         document.getElementById("err-co-email").textContent = "L'email est obligatoire.";
         return;
@@ -194,54 +204,121 @@ async function seConnecter() {
         });
 
         const resultat = await response.json();
-        console.log("Réponse PHP :", resultat);
 
-        if (resultat.succes) {
-            
-            // 1. SI C'EST UN ADMINISTRATEUR -> Redirection vers l'espace admin
-            if (resultat.estAdmin || resultat.role === 'admin' || resultat.redirect) {
-                window.location.href = resultat.redirect || 'administrateur/admin.php';
-                return;
-            }
+        if (!resultat.succes) {
+            document.getElementById("err-co-mdp").textContent = resultat.message;
+            return;
+        }
 
-            // 2. SI C'EST UN UTILISATEUR CLASSIQUE
-                        // 2. SI C'EST UN UTILISATEUR CLASSIQUE
-            utilisateur = resultat.utilisateur;
+        // 1. ADMINISTRATEUR -> redirection vers le tableau de bord admin
+        if (resultat.estAdmin || resultat.role === 'admin' || resultat.redirect === 'administrateur/admin.php') {
+            window.location.href = resultat.redirect || 'administrateur/admin.php';
+            return;
+        }
 
+        // 2. UTILISATEUR -> reste sur index.html (sa page) et espace utilisateur mis à jour
+        utilisateur = resultat.utilisateur;
+        afficherUtilisateurConnecte();
+
+        try {
             const resaReponse = await fetch('api/mes_reservations.php');
             const resaData    = await resaReponse.json();
             reservations      = Array.isArray(resaData) ? resaData : [];
-            mettreAJourBadge();
-            rendreMesReservations();
-
-            fermerModal("modal-connexion");
-            afficherUtilisateurConnecte();
-
-            // Afficher initiales + nom dans le header
-            const initiales = (utilisateur.prenom[0] + utilisateur.nom[0]).toUpperCase();
-            document.getElementById("zone-utilisateur").innerHTML = `
-                <div class="user-connecte">
-                    <div class="user-avatar">${initiales}</div>
-                    <span>${utilisateur.prenom} ${utilisateur.nom}</span>
-                    <button class="btn-connexion" onclick="seDeconnecter()">Déconnexion</button>
-                </div>`;
-
-            affToast("succes", "Connexion réussie", "Bienvenue, " + utilisateur.prenom + " !");
-
-            // Vider les champs
-            if (document.getElementById("co-nom")) document.getElementById("co-nom").value = "";
-            if (document.getElementById("co-prenom")) document.getElementById("co-prenom").value = "";
-            document.getElementById("co-email").value = "";
-            document.getElementById("co-mdp").value   = "";
-
-        } else {
-            document.getElementById("err-co-mdp").textContent = resultat.message;
+        } catch (e) {
+            reservations = [];
         }
+
+        mettreAJourBadge();
+        rendreMesReservations();
+        fermerModal("modal-connexion");
+        affToast("succes", "Connexion réussie", "Bienvenue, " + utilisateur.prenom + " !");
 
     } catch (erreur) {
         document.getElementById("err-co-mdp").textContent = "Erreur serveur.";
         console.error(erreur);
     }
+}
+
+/* ===== INSCRIPTION ===== */
+function ouvrirInscription() {
+  fermerModal("modal-connexion");
+  document.getElementById("modal-inscription").classList.add("ouvert");
+  document.body.style.overflow = "hidden";
+}
+
+async function inscrireUtilisateur() {
+  const nom    = document.getElementById("ins-nom").value.trim();
+  const prenom = document.getElementById("ins-prenom").value.trim();
+  const email  = document.getElementById("ins-email").value.trim();
+  const tel    = document.getElementById("ins-tel").value.trim();
+  const mdp    = document.getElementById("ins-mdp").value;
+  const mdp2   = document.getElementById("ins-mdp2").value;
+
+  // Réinitialiser les messages et styles
+  ["ins-nom","ins-prenom","ins-email","ins-tel","ins-mdp","ins-mdp2"].forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el) el.classList.remove("invalide", "valide");
+    affErreur("err-" + fid, "");
+  });
+
+  let ok = true;
+
+  if (!nom) { affErreur("err-ins-nom", "Le nom est obligatoire."); ok = false; }
+  if (!prenom) { affErreur("err-ins-prenom", "Le prénom est obligatoire."); ok = false; }
+
+  if (!email) {
+    affErreur("err-ins-email", "L'adresse e-mail est obligatoire."); ok = false;
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    affErreur("err-ins-email", "Format invalide. Exemple : merci@email.com"); ok = false;
+  }
+
+  if (tel && !/^[\+\d][\d\s\-\.]{6,19}$/.test(tel)) {
+    affErreur("err-ins-tel", "Numéro invalide. Exemple : +225 07 00 00 00 00"); ok = false;
+  }
+
+  if (!mdp || mdp.length < 6) {
+    affErreur("err-ins-mdp", "Le mot de passe doit contenir au moins 6 caractères."); ok = false;
+  }
+  if (mdp2 !== mdp) {
+    affErreur("err-ins-mdp2", "Les mots de passe ne correspondent pas."); ok = false;
+  }
+
+  if (!ok) {
+    affToast("erreur", "Formulaire incomplet", "Veuillez corriger les erreurs indiquées.");
+    return;
+  }
+
+  let resultat;
+  try {
+    const reponse = await fetch('auth/inscription.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom, prenom, email, tel, mdp })
+    });
+    resultat = await reponse.json();
+  } catch (erreur) {
+    console.error(erreur);
+    affToast("erreur", "Erreur serveur", "Impossible de créer le compte. Réessayez.");
+    return;
+  }
+
+  if (!resultat.succes) {
+    affErreur("err-ins-email", resultat.message);
+    affToast("erreur", "Inscription impossible", resultat.message);
+    return;
+  }
+
+  fermerModal("modal-inscription");
+  affToast("succes", "Compte créé", resultat.message);
+
+  // Pré-remplir le formulaire de connexion pour faciliter la connexion
+  document.getElementById("co-nom").value    = nom;
+  document.getElementById("co-prenom").value = prenom;
+  document.getElementById("co-email").value  = email;
+  document.getElementById("co-mdp").value    = "";
+  document.getElementById("modal-connexion").classList.add("ouvert");
+  document.body.style.overflow = "hidden";
+  document.getElementById("co-mdp").focus();
 }
 
 
@@ -602,6 +679,14 @@ function fermerModal(id) {
       if (el) { el.value = ""; el.classList.remove("invalide","valide"); }
     });
     ["err-co-nom","err-co-prenom","err-co-email","err-co-mdp"].forEach(eid => affErreur(eid,""));
+  }
+    if (id === "modal-inscription") {
+    ["ins-nom","ins-prenom","ins-email","ins-tel","ins-mdp","ins-mdp2"].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) { el.value = ""; el.classList.remove("invalide","valide"); }
+    });
+    ["err-ins-nom","err-ins-prenom","err-ins-email","err-ins-tel","err-ins-mdp","err-ins-mdp2"]
+      .forEach(eid => affErreur(eid,""));
   }
 }
 
