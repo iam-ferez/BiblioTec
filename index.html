@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BiblioTec</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header"> 
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-mark">BT</div>
+      <div class="logo-text">BiblioTec<span>Bibliothèque Numérique</span></div>
+    </a>
+    <nav>
+      <button class="nav-btn active" onclick="afficherPage('catalogue', this)">Catalogue</button>
+      <button class="nav-btn" onclick="afficherPage('reservations', this)">
+        Mes Réservations
+        <span class="badge" id="badge-resa">0</span>
+      </button>
+    </nav>
+    <div class="header-actions">
+      <!-- <button class="btn-admin" onclick="ouvrirAdmin()">Administrateur</button> -->
+      <div id="zone-utilisateur">
+        <button class="btn-connexion" id="btn-connexion-trigger" onclick="ouvrirConnexion()">Se connecter</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MODAL ADMINISTRATEUR -->
+<div class="modal-overlay" id="modal-admin" onclick="fermerModalOverlay(event,'modal-admin')">
+  <div class="modal modal-admin-panel">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-titre">Espace Administrateur</h3>
+        <p class="modal-sous-titre">Gestion de BiblioTec</p>
+      </div>
+      <button class="modal-fermer" onclick="fermerModal('modal-admin')">×</button>
+    </div>
+    <div class="modal-body" id="admin-body">
+      <!-- Connexion admin -->
+      <div id="admin-login">
+        <div class="form-groupe">
+          <label for="admin-code">Code administrateur <span class="requis">*</span></label>
+          <input type="text" id="admin-code" placeholder="Entrez le code admin" style="color:#333";/>
+          <span class="erreur-msg" id="err-admin-code"></span>
+        </div>
+        <!-- <p class="connexion-note">Code par défaut : <strong>admin123</strong></p> -->
+      </div>
+      <!-- Tableau de bord admin (caché par défaut) -->
+      <div id="admin-dashboard" style="display:none">
+        <div class="admin-stats">
+          <div class="admin-stat-card">
+            <strong id="adm-total">210</strong>
+            <span>Total livres</span>
+          </div>
+          <div class="admin-stat-card vert">
+            <strong id="adm-dispo">0</strong>
+            <span>Disponibles</span>
+          </div>
+          <div class="admin-stat-card orange">
+            <strong id="adm-reserve">0</strong>
+            <span>Réservés</span>
+          </div>
+          <div class="admin-stat-card rouge">
+            <strong id="adm-indispo">0</strong>
+            <span>Indisponibles</span>
+          </div>
+        </div>
+        <h4 class="admin-section-titre">Réservations en cours</h4>
+        <div id="admin-liste-resas"></div>
+      </div>
+    </div>
+    <div class="modal-pied" id="admin-pied-login">
+      <button class="btn-annuler" onclick="fermerModal('modal-admin')">Annuler</button>
+      <button class="btn-confirmer" onclick="seConnecterAdmin()">Accéder</button>
+    </div>
+    <div class="modal-pied" id="admin-pied-dashboard" style="display:none">
+      <button class="btn-annuler" onclick="deconnexionAdmin()">Déconnexion</button>
+      <button class="btn-confirmer" onclick="fermerModal('modal-admin')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CATALOGUE -->
+<div id="page-catalogue" class="page active">
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Plus de 200 livres disponibles</p>
+      <h1>Découvrez, Explorez,<br><span>Réservez.</span></h1>
+      <p class="hero-desc">Littérature française et africaine réunies dans une bibliothèque numérique. Trouvez votre prochain livre en quelques secondes.</p>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-bar" type="text" id="search-input" placeholder="Titre, auteur, résumé..." oninput="appliquerFiltres()"/>
+        <button class="search-clear" id="btn-clear" onclick="effacerRecherche()" title="Effacer">×</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><strong id="stat-dispo"></strong><span>Livres disponibles</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong id="stat-resa-count">0</strong><span>Mes réservations</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong>10</strong><span>Genres</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong>48h</strong><span>Délai retrait</span></div>
+    </div>
+  </section>
+
+  <div class="filtres-wrap">
+    <div class="filtres-inner">
+      <div class="groupe-filtre">
+        <span class="filtre-label">Genre</span>
+        <div class="filtres-tags" id="filtres-genre">
+          <button class="filtre-tag active" onclick="setGenre('Tous', this)">Tous</button>
+          <button class="filtre-tag" onclick="setGenre('Roman', this)">Roman</button>
+          <button class="filtre-tag" onclick="setGenre('Science-Fiction', this)">Science-Fiction</button>
+          <button class="filtre-tag" onclick="setGenre('Histoire', this)">Histoire</button>
+          <button class="filtre-tag" onclick="setGenre('Philosophie', this)">Philosophie</button>
+          <button class="filtre-tag" onclick="setGenre('Informatique', this)">Informatique</button>
+          <button class="filtre-tag" onclick="setGenre('Biographie', this)">Biographie</button>
+          <button class="filtre-tag" onclick="setGenre('Poésie', this)">Poésie</button>
+          <button class="filtre-tag" onclick="setGenre('Essai', this)">Essai</button>
+          <button class="filtre-tag" onclick="setGenre('Conte', this)">Conte</button>
+          <button class="filtre-tag" onclick="setGenre('Théâtre', this)">Théâtre</button>
+        </div>
+      </div>
+      <div class="groupe-filtre">
+        <span class="filtre-label">Origine</span>
+        <div class="filtres-tags" id="filtres-origine">
+          <button class="filtre-tag active" onclick="setOrigine('Tous', this)">Tous</button>
+          <button class="filtre-tag" onclick="setOrigine('Française', this)">Française</button>
+          <button class="filtre-tag" onclick="setOrigine('Africaine', this)">Africaine</button>
+        </div>
+      </div>
+      <div class="groupe-filtre">
+        <span class="filtre-label">Statut</span>
+        <div class="filtres-tags" id="filtres-statut">
+          <button class="filtre-tag active" onclick="setStatut('Tous', this)">Tous</button>
+          <button class="filtre-tag" onclick="setStatut('disponible', this)">Disponible uniquement</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section-livres">
+    <div class="section-header">
+      <h2 class="section-titre">Catalogue</h2>
+      <span class="section-count" id="livres-count">200 livres</span>
+    </div>
+    <div class="grille-livres" id="grille-livres"></div>
+  </section>
+</div>
+
+<!-- PAGE RESERVATIONS -->
+<div id="page-reservations" class="page">
+  <section class="hero hero-small">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Mon espace</p>
+      <h1>Mes <span>Réservations</span></h1>
+      <p class="hero-desc">Retrouvez ici toutes vos réservations actives et leurs dates de retour.</p>
+    </div>
+  </section>
+  <section class="section-livres">
+    <div class="section-header">
+      <h2 class="section-titre">Réservations actives</h2>
+      <span class="section-count" id="resa-count-label">0 réservation</span>
+    </div>
+    <div id="liste-reservations"></div>
+  </section>
+</div>
+
+<!-- MODAL RÉSERVATION -->
+<div class="modal-overlay" id="modal-resa" onclick="fermerModalOverlay(event,'modal-resa')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-titre">Réserver ce livre</h3>
+        <p class="modal-sous-titre">Confirmez vos informations ci-dessous</p>
+      </div>
+      <button class="modal-fermer" onclick="fermerModal('modal-resa')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="apercu-livre">
+        <div class="apercu-couleur" id="apercu-couleur"><span id="apercu-initiales"></span></div>
+        <div class="apercu-info">
+          <p class="apercu-titre" id="apercu-titre"></p>
+          <p class="apercu-auteur" id="apercu-auteur"></p>
+          <span class="badge-statut disponible">Disponible</span>
+        </div>
+      </div>
+      <!-- Ligne 1 : Nom + Prénom -->
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="f-nom">Nom <span class="requis">*</span></label>
+          <input type="text" id="f-nom" name="nom" placeholder="Exemple : KACOU" oninput="validerChamp('nom')"/>
+          <span class="erreur-msg" id="err-nom"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="f-prenom">Prénom <span class="requis">*</span></label>
+          <input type="text" id="f-prenom" name="prenom" placeholder="Exemple : Jean Ferez" oninput="validerChamp('prenom')"/>
+          <span class="erreur-msg" id="err-prenom"></span>
+        </div>
+      </div>
+      <!-- Ligne 2 : Email + Mot de passe -->
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="f-email">Adresse e-mail <span class="requis">*</span></label>
+          <input type="email" id="f-email" name="email" placeholder="Exemple : iam_ferez@gmail.com" oninput="validerChamp('email')"/>
+          <span class="erreur-msg" id="err-email"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="f-mdp">Mot de passe <span class="requis">*</span></label>
+          <div class="input-mdp-wrap">
+            <input type="password" id="f-mdp" name="mdp" placeholder="Minimum 6 caractères" oninput="validerChamp('mdp')"/>
+            <button type="button" class="btn-voir-mdp" onclick="toggleMdp()" id="btn-voir-mdp" title="Afficher/Masquer">&#128065;</button>
+          </div>
+          <span class="erreur-msg" id="err-mdp"></span>
+        </div>
+      </div>
+      <!-- Ligne 3 : Téléphone seul -->
+      <div class="form-groupe">
+        <label for="f-tel">Numéro de téléphone <span class="requis">*</span></label>
+        <input type="tel" id="f-tel" name="tel" placeholder="Exemple : +225 07 XX XX XX XX" oninput="validerChamp('tel')"/>
+        <span class="erreur-msg" id="err-tel"></span>
+      </div>
+      <!-- Ligne 4 : Date d'emprunt + Date de retour -->
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="f-date-emprunt">Date d'emprunt <span class="requis">*</span></label>
+          <input type="date" id="f-date-emprunt" onchange="validerChamp('date-emprunt')"/>
+          <span class="erreur-msg" id="err-date-emprunt"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="f-date-retour">Date de retour <span class="requis">*</span></label>
+          <input type="date" id="f-date-retour" onchange="validerChamp('date-retour')"/>
+          <span class="erreur-msg" id="err-date-retour"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pied">
+      <button class="btn-annuler" onclick="fermerModal('modal-resa')">Annuler</button>
+      <button class="btn-confirmer" onclick="confirmerReservation()">Confirmer la réservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONNEXION UTILISATEUR -->
+<div class="modal-overlay" id="modal-connexion" onclick="fermerModalOverlay(event,'modal-connexion')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-titre">Se connecter</h3>
+        <p class="modal-sous-titre">Accédez à votre espace bibliothèque</p>
+      </div>
+      <button class="modal-fermer" onclick="fermerModal('modal-connexion')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="co-nom">Nom <span class="requis">*</span></label>
+          <input type="text" id="co-nom" placeholder="KACOU"/>
+          <span class="erreur-msg" id="err-co-nom"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="co-prenom">Prénom <span class="requis">*</span></label>
+          <input type="text" id="co-prenom" placeholder="Jean Ferez"/>
+          <span class="erreur-msg" id="err-co-prenom"></span>
+        </div>
+      </div>
+      <div class="form-groupe">
+        <label for="co-email">Adresse e-mail <span class="requis">*</span></label>
+        <input type="email" id="co-email" placeholder="jeanferez@gmail.com"/>
+        <span class="erreur-msg" id="err-co-email"></span>
+      </div>
+      <div class="form-groupe">
+        <label for="co-mdp">Mot de passe utilisateur<span class="requis">*</span></label>
+        <input type="password" id="co-mdp" placeholder="Entrer votre mot de passe"/>
+        <span class="erreur-msg" id="err-co-mdp"></span>
+      </div>
+    </div>
+    <div class="modal-pied">
+      <button class="btn-annuler" onclick="fermerModal('modal-connexion')">Annuler</button>
+      <button type="button" class="btn-confirmer" onclick="seConnecter()">Se connecter</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL SYNOPSIS -->
+<div class="modal-overlay" id="modal-synopsis" onclick="fermerModalOverlay(event,'modal-synopsis')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <p class="modal-sous-titre" id="syn-genre"></p>
+        <h3 class="modal-titre" id="syn-titre"></h3>
+        <p class="modal-sous-titre" id="syn-auteur"></p>
+      </div>
+      <button class="modal-fermer" onclick="fermerModal('modal-synopsis')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="synopsis-couleur" id="syn-couleur"><span id="syn-initiales"></span></div>
+      <p class="synopsis-texte" id="syn-texte"></p>
+      <div class="synopsis-infos">
+        <div class="synopsis-info-ligne">
+          <span class="synopsis-info-label">ISBN</span>
+          <span class="synopsis-info-val" id="syn-isbn"></span>
+        </div>
+        <div class="synopsis-info-ligne">
+          <span class="synopsis-info-label">Auteur</span>
+          <span class="synopsis-info-val" id="syn-naissance"></span>
+        </div>
+      </div>
+      <div class="synopsis-meta">
+        <span class="badge-statut" id="syn-statut-badge"></span>
+        <span class="syn-note" id="syn-note"></span>
+      </div>
+    </div>
+    <div class="modal-pied">
+      <button class="btn-annuler" onclick="fermerModal('modal-synopsis')">Fermer</button>
+      <button class="btn-confirmer" id="syn-btn-reserver" onclick="reserverDepuisSynopsis()">Réserver ce livre</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toasts"></div>
+
+<footer>
+  <p><strong>BiblioTec</strong> — Bibliothèque Numérique &nbsp;|&nbsp; Plus de 200 livres français et africains &nbsp;|&nbsp; Développé par Groupe 7 APP — 2026</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
