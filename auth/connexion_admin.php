@@ -1,15 +1,25 @@
 <?php
-// Démarre la session pour mémoriser la connexion
 session_start();
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
-// Charge le code admin depuis le fichier ignoré par Git
+// Le code admin n'est plus stocké en clair : secret.php contient un hash password_hash()
 require __DIR__ . '/../configuration/secret.php';
 
-// Récupère les données envoyées par le JavaScript
-$data = json_decode(file_get_contents('php://input'), true);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['succes' => false, 'message' => 'Méthode non autorisée.']);
+    exit;
+}
 
-if (isset($data['code']) && $data['code'] === $CODE_SECRET) {
+$data = json_decode(file_get_contents('php://input'), true);
+$code = $data['code'] ?? '';
+
+if (empty($CODE_SECRET_HASH) || !is_string($code) || $code === '') {
+    echo json_encode(['succes' => false, 'message' => 'Code administrateur incorrect.']);
+    exit;
+}
+
+if (password_verify($code, $CODE_SECRET_HASH)) {
+    session_regenerate_id(true);
     $_SESSION['admin_connecte'] = true;
     echo json_encode(['succes' => true, 'message' => 'Connexion administrateur réussie !']);
 } else {

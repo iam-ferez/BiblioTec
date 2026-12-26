@@ -32,60 +32,6 @@
   </div>
 </header>
 
-<!-- MODAL ADMINISTRATEUR -->
-<div class="modal-overlay" id="modal-admin" onclick="fermerModalOverlay(event,'modal-admin')">
-  <div class="modal modal-admin-panel">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-titre">Espace Administrateur</h3>
-        <p class="modal-sous-titre">Gestion de BiblioTec</p>
-      </div>
-      <button class="modal-fermer" onclick="fermerModal('modal-admin')">×</button>
-    </div>
-    <div class="modal-body" id="admin-body">
-      <!-- Connexion admin -->
-      <div id="admin-login">
-        <div class="form-groupe">
-          <label for="admin-code">Code administrateur <span class="requis">*</span></label>
-          <input type="text" id="admin-code" placeholder="Entrez le code admin" style="color:#333";/>
-          <span class="erreur-msg" id="err-admin-code"></span>
-        </div>
-        <!-- <p class="connexion-note">Code par défaut : <strong>admin123</strong></p> -->
-      </div>
-      <!-- Tableau de bord admin (caché par défaut) -->
-      <div id="admin-dashboard" style="display:none">
-        <div class="admin-stats">
-          <div class="admin-stat-card">
-            <strong id="adm-total">210</strong>
-            <span>Total livres</span>
-          </div>
-          <div class="admin-stat-card vert">
-            <strong id="adm-dispo">0</strong>
-            <span>Disponibles</span>
-          </div>
-          <div class="admin-stat-card orange">
-            <strong id="adm-reserve">0</strong>
-            <span>Réservés</span>
-          </div>
-          <div class="admin-stat-card rouge">
-            <strong id="adm-indispo">0</strong>
-            <span>Indisponibles</span>
-          </div>
-        </div>
-        <h4 class="admin-section-titre">Réservations en cours</h4>
-        <div id="admin-liste-resas"></div>
-      </div>
-    </div>
-    <div class="modal-pied" id="admin-pied-login">
-      <button class="btn-annuler" onclick="fermerModal('modal-admin')">Annuler</button>
-      <button class="btn-confirmer" onclick="seConnecterAdmin()">Accéder</button>
-    </div>
-    <div class="modal-pied" id="admin-pied-dashboard" style="display:none">
-      <button class="btn-annuler" onclick="deconnexionAdmin()">Déconnexion</button>
-      <button class="btn-confirmer" onclick="fermerModal('modal-admin')">Fermer</button>
-    </div>
-  </div>
-</div>
 
 <!-- PAGE CATALOGUE -->
 <div id="page-catalogue" class="page active">
