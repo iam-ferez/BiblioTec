@@ -45,7 +45,10 @@ try {
         $_SESSION['nom']     = $user['Nom_Utilisateur'];
         $_SESSION['prenom']  = $user['Prenom_Utilisateur'];
 
-        if ($role === 'admin') {
+                if ($role === 'admin') {
+            // admin.php vérifie cette clé de session : sans elle, il renvoie vers index.html
+            $_SESSION['admin_connecte'] = true;
+
             echo json_encode([
                 'succes'   => true,
                 'estAdmin' => true,
@@ -58,6 +61,7 @@ try {
         echo json_encode([
             'succes'      => true,
             'estAdmin'    => false,
+            'redirect'    => 'index.html',
             'utilisateur' => [
                 'id'     => $user['Id_Utilisateur'],
                 'nom'    => $user['Nom_Utilisateur'],
@@ -68,7 +72,6 @@ try {
             'message'     => 'Connexion réussie.'
         ]);
         exit;
-    }
 
     echo json_encode(['succes' => false, 'message' => 'Email ou mot de passe incorrect.']);
 
