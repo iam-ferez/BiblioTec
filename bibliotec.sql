@@ -946,7 +946,7 @@ INSERT INTO `utilisateur` (`Id_Utilisateur`, `Nom_Utilisateur`, `Prenom_Utilisat
 (2, 'KACOU', 'Jean Ferez', 'ferrezkacou@gmail.com', '$2y$10$t7u.YIys93ZI2qr2ao1TleC5DEFJIKuCHstOSLLMHzhyrH/xZkMtu', '0161490743', '2026-06-30', 'utilisateur'),
 (3, 'KACOU', 'Emmanuel Arrol', 'arrolemmanuel@gmail.com', '$2y$10$.bvaE/aE424HT5Ce9OUWvOFX3s/UFL1Heza/G8J5RHCCqu.mQM/qm', '0566105532', '2026-06-30', 'utilisateur'),
 (4, 'KACOU', 'Jean Ferez', 'jeanferez@gmail.com', '$2y$10$fIZ0F3Kw6N5vwDJ1V9ixJ..axqdm05aiO2/swS/7NpdEvAsTZvw1S', '0161490743', '2026-06-30', 'utilisateur'),
-(5, 'Admin', 'BiblioTec', 'admin@bibliotec.local', '$2y$10$nhCsvtD9fLhkF9a1P2kK4.nG7aFA2gSYFaV1ZczIYLfkgSFRvwuXu', NULL, '0000-00-00', 'admin');
+(5, 'Admin', 'BiblioTec', 'admin@bibliotec.local', '$2y$10$eW10iQFk95FoyR9bBlSLFusU.1UuKnsSfCUyZzBYpD46.6WG.hpcW', NULL, CURDATE(), 'admin');
 
 --
 -- Contraintes pour les tables déchargées
