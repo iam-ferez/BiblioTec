@@ -228,6 +228,12 @@
         <input type="password" id="co-mdp" placeholder="Entrer votre mot de passe"/>
         <span class="erreur-msg" id="err-co-mdp"></span>
       </div>
+      <p class="connexion-note" style="text-align: center;">
+        Pas encore de compte ?
+        <button type="button" class="btn-lien" onclick="ouvrirInscription()">
+          Créer un compte
+        </button>
+      </p>
     </div>
     <div class="modal-pied">
       <button class="btn-annuler" onclick="fermerModal('modal-connexion')">Annuler</button>
@@ -236,6 +242,58 @@
   </div>
 </div>
 
+<!-- MODAL INSCRIPTION -->
+<div class="modal-overlay" id="modal-inscription" onclick="fermerModalOverlay(event,'modal-inscription')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-titre">Créer un compte</h3>
+        <p class="modal-sous-titre">Inscrivez-vous pour réserver vos livres</p>
+      </div>
+      <button class="modal-fermer" onclick="fermerModal('modal-inscription')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="ins-nom">Nom <span class="requis">*</span></label>
+          <input type="text" id="ins-nom" placeholder="Exemple : KACOU" autocomplete="family-name"/>
+          <span class="erreur-msg" id="err-ins-nom"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="ins-prenom">Prénom <span class="requis">*</span></label>
+          <input type="text" id="ins-prenom" placeholder="Exemple : Jean Ferez" autocomplete="given-name"/>
+          <span class="erreur-msg" id="err-ins-prenom"></span>
+        </div>
+      </div>
+      <div class="form-groupe">
+        <label for="ins-email">Adresse e-mail <span class="requis">*</span></label>
+        <input type="email" id="ins-email" placeholder="Exemple : jeanferez@gmail.com" autocomplete="email"/>
+        <span class="erreur-msg" id="err-ins-email"></span>
+      </div>
+      <div class="form-groupe">
+        <label for="ins-tel">Numéro de téléphone <span class="optionnel">(optionnel)</span></label>
+        <input type="tel" id="ins-tel" placeholder="Exemple : +225 07 XX XX XX XX" autocomplete="tel"/>
+        <span class="erreur-msg" id="err-ins-tel"></span>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="ins-mdp">Mot de passe <span class="requis">*</span></label>
+          <input type="password" id="ins-mdp" placeholder="Minimum 6 caractères" autocomplete="new-password"/>
+          <span class="erreur-msg" id="err-ins-mdp"></span>
+        </div>
+        <div class="form-groupe">
+          <label for="ins-mdp2">Confirmer le mot de passe <span class="requis">*</span></label>
+          <input type="password" id="ins-mdp2" placeholder="Répétez le mot de passe" autocomplete="new-password"/>
+          <span class="erreur-msg" id="err-ins-mdp2"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-pied">
+      <button class="btn-annuler" onclick="fermerModal('modal-inscription')">Annuler</button>
+      <button type="button" class="btn-confirmer" onclick="inscrireUtilisateur()">Créer mon compte</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL SYNOPSIS -->
 <div class="modal-overlay" id="modal-synopsis" onclick="fermerModalOverlay(event,'modal-synopsis')">
