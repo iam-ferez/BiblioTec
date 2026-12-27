@@ -188,7 +188,11 @@ async function seConnecter() {
         return;
     }
     if (!email) {
-        document.getElementById("err-co-email").textContent = "L'email est obligatoire.";
+        document.getElementById("err-co-email").textContent = "L'adresse e-mail est obligatoire.";
+        return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        document.getElementById("err-co-email").textContent = "Format d'e-mail invalide. Exemple : nom@gmail.com";
         return;
     }
     if (!mdp) {
@@ -206,7 +210,10 @@ async function seConnecter() {
         const resultat = await response.json();
 
         if (!resultat.succes) {
-            document.getElementById("err-co-mdp").textContent = resultat.message;
+            // Le serveur indique le champ fautif : email, mdp, nom ou prenom
+            const champ = resultat.champ || 'mdp';
+            const cible = document.getElementById("err-co-" + champ) || document.getElementById("err-co-mdp");
+            cible.textContent = resultat.message;
             return;
         }
 
@@ -238,7 +245,6 @@ async function seConnecter() {
         console.error(erreur);
     }
 }
-
 /* ===== INSCRIPTION ===== */
 function ouvrirInscription() {
   fermerModal("modal-connexion");
