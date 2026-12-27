@@ -71,12 +71,15 @@ try {
             ],
             'message'     => 'Connexion réussie.'
         ]);
+        
         exit;
+
+    }   // <-- AJOUTE CETTE LIGNE : ferme le if ($user && password_verify(...))
 
     echo json_encode(['succes' => false, 'message' => 'Email ou mot de passe incorrect.']);
 
 } catch (PDOException $e) {
     error_log('auth/connexion_user.php : ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['succes' => false, 'message' => 'Erreur serveur, veuillez réessayer.']);
+    echo json_encode(['succes' => false, 'message' => 'Erreur serveur, veuillez r��essayer.']);
 }
