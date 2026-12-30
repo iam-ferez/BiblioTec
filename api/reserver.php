@@ -36,7 +36,7 @@ try {
     // 1. Identifier l'utilisateur
     if (!empty($_SESSION['user_id'])) {
         // Utilisateur connecté : on se fie uniquement à la session
-        $stmt = $pdo->prepare("SELECT Id_Utilisateur FROM UTILISATEUR WHERE Id_Utilisateur = ?");
+        $stmt = $pdo->prepare("SELECT Id_Utilisateur FROM UTILISATEUR WHERE Id_Utilisateur = ? FOR UPDATE");
         $stmt->execute([(int)$_SESSION['user_id']]);
         $idUtilisateur = $stmt->fetchColumn();
 
@@ -58,7 +58,8 @@ try {
             exit;
         }
 
-        $stmt = $pdo->prepare("SELECT Id_Utilisateur, Motdepasse_Utilisateur FROM UTILISATEUR WHERE LOWER(Email_Utilisateur) = LOWER(?)");
+        // Verrou sur la ligne utilisateur pour sérialiser les demandes d'un même compte
+        $stmt = $pdo->prepare("SELECT Id_Utilisateur, Motdepasse_Utilisateur FROM UTILISATEUR WHERE LOWER(Email_Utilisateur) = LOWER(?) FOR UPDATE");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
@@ -87,7 +88,7 @@ try {
         }
     }
 
-    // 2. Une seule réservation active par utilisateur
+    // 2. Un seul livre à la fois : une seule réservation active par utilisateur
     $stmt = $pdo->prepare("
         SELECT COUNT(*) FROM RESERVATION
         WHERE Id_Utilisateur = ? AND Statut_Reservation = 'En attente'
@@ -98,7 +99,7 @@ try {
         $pdo->rollBack();
         echo json_encode([
             'succes'  => false,
-            'message' => 'Vous avez déjà un livre réservé. Retournez-le avant d\'en réserver un autre.'
+            'message' => 'Vous avez déjà un livre emprunté. Vous devez le rendre avant d\'en emprunter un autre.'
         ]);
         exit;
     }

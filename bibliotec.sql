@@ -943,14 +943,16 @@ CREATE TABLE IF NOT EXISTS `utilisateur` (
 --
 
 INSERT INTO `utilisateur` (`Id_Utilisateur`, `Nom_Utilisateur`, `Prenom_Utilisateur`, `Email_Utilisateur`, `Motdepasse_Utilisateur`, `Telephone_Utilisateur`, `DateInscription_Utilisateur`, `Role_Utilisateur`) VALUES
-(2, 'KACOU', 'Jean Ferez', 'ferrezkacou@gmail.com', '$2y$10$t7u.YIys93ZI2qr2ao1TleC5DEFJIKuCHstOSLLMHzhyrH/xZkMtu', '0161490743', '2026-06-30', 'utilisateur'),
-(3, 'KACOU', 'Emmanuel Arrol', 'arrolemmanuel@gmail.com', '$2y$10$.bvaE/aE424HT5Ce9OUWvOFX3s/UFL1Heza/G8J5RHCCqu.mQM/qm', '0566105532', '2026-06-30', 'utilisateur'),
-(4, 'KACOU', 'Jean Ferez', 'jeanferez@gmail.com', '$2y$10$fIZ0F3Kw6N5vwDJ1V9ixJ..axqdm05aiO2/swS/7NpdEvAsTZvw1S', '0161490743', '2026-06-30', 'utilisateur'),
 (5, 'Admin', 'BiblioTec', 'admin@bibliotec.local', '$2y$10$eW10iQFk95FoyR9bBlSLFusU.1UuKnsSfCUyZzBYpD46.6WG.hpcW', NULL, CURDATE(), 'admin');
 
 --
 -- Contraintes pour les tables déchargées
---
+--CREATE TABLE IF NOT EXISTS `tentative_connexion` (
+  `Email_Utilisateur` varchar(100) NOT NULL,
+  `Nb_Echecs` int NOT NULL DEFAULT 0,
+  `Date_Derniere_Tentative` date NOT NULL,
+  PRIMARY KEY (`Email_Utilisateur`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Contraintes pour la table `emprunt`

@@ -398,6 +398,13 @@ function reserverDepuisSynopsis() {
 
 /* ===== RÉSERVATION ===== */
 function ouvrirReservation(id) {
+  // Un seul livre à la fois : un utilisateur connecté qui a déjà un emprunt
+  // en cours doit d'abord rendre le précédent
+  if (utilisateur && reservations.length > 0) {
+    affToast("erreur", "Emprunt impossible",
+      "Vous avez déjà un livre emprunté. Rendez-le avant d'en emprunter un autre.");
+    return;
+  }
   const l = livres.find(b => b.id === id);
   if (!l || l.statut !== "disponible" || reservations.find(r => r.id === id)) return;
   livreSelectionne = l;
